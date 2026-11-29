@@ -1,4 +1,4 @@
-gen/ generated from codefly-dev/module-saas-starter@3e69b75fc8098406625105d8f1628a0976b9243e
+gen/ generated from codefly-dev/module-saas-starter@56d0e4f1bd9dc59117699b61c3d3cdb766c850f3
 (accounts public proto: module/services/accounts/proto)
 (auth gateway: module/services/auth-gateway/code)
 

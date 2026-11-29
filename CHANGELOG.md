@@ -4,6 +4,12 @@
 
 ### Changed
 
+- **`SOURCE.txt` moves to module-saas-starter `56d0e4f1`**, the host on Core
+  v0.19.40 and the released v1 service agents. The accounts proto is unchanged
+  from `3e69b75f`, so `gen/` is byte-identical. The SDK requires Core v0.19.40
+  and the Authority client at `5b22badf`. `conformance/hostgateway/run.sh` no
+  longer names the gateway package in its `go get`: the host now lists
+  `golang.org/x/mod` itself.
 - Regenerated the Accounts bindings from the source in `SOURCE.txt`. Data source
   operations use Core's runnable v1 annotations. Installation messages use the
   Authority client's canonical host bindings.

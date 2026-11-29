@@ -35,10 +35,9 @@ The script fails, rather than passes, when:
   `go get` adds the SDK; or the test file imports a package no required module
   provides, since everything after `go get` runs with `-mod=readonly`. Between
   them, nothing the SDK or the test file imports is resolved at `@latest`.
-  `go get` names the gateway package too, so a module that a moved dependency
-  newly imports (Core v0.19.39's `resources` reads `golang.org/x/mod`) is
-  recorded at the version the graph already selects. The host is a tidy,
-  unmodified checkout, so that is all it can add.
+  `go get` names the SDK alone: the host at the recorded ref is on the SDK's
+  Core (v0.19.40), so the gateway's own `go.mod` already lists every module
+  the build imports.
 
 ## How it is wired, and why
 
