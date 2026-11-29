@@ -115,7 +115,13 @@ if ! (cd "$sdk" && go list -mod=readonly -deps ./moduleauthority >/dev/null); th
 	exit 1
 fi
 go mod edit -replace=github.com/codefly-dev/saas-sdk-go="$sdk" "$work/go.mod"
-go get "${modfile[@]}" github.com/codefly-dev/saas-sdk-go/moduleauthority@v0.0.0
+# The gateway package itself is named too. A module the SDK moves can import
+# a module the gateway's go.mod never listed: Core v0.19.39's resources reads
+# go.mod files through golang.org/x/mod, which the gateway built against an
+# older Core without requiring. The version is the one the module graph
+# already selects, so this records a requirement and looks nothing up; without
+# it every -mod=readonly command below refuses the go.mod.
+go get "${modfile[@]}" github.com/codefly-dev/saas-sdk-go/moduleauthority@v0.0.0 .
 build=(-mod=readonly "${modfile[@]}" -overlay="$work/overlay.json")
 
 version() { awk -v m="$1" '$1 == m { print $2 }'; }
