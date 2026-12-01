@@ -34,7 +34,10 @@ The script fails, rather than passes, when:
   which the SDK's `go list -mod=readonly -deps ./moduleauthority` refuses before
   `go get` adds the SDK; or the test file imports a package no required module
   provides, since everything after `go get` runs with `-mod=readonly`. Between
-  them, nothing is resolved at `@latest`.
+  them, nothing the SDK or the test file imports is resolved at `@latest`.
+  `go get` names the SDK alone: the host at the recorded ref is on the SDK's
+  Core (v0.19.40), so the gateway's own `go.mod` already lists every module
+  the build imports.
 
 ## How it is wired, and why
 
