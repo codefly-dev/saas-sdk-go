@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.2.0 — v1 host contracts on Core v0.19.40 (module version 0.2.0)
 
 ### Changed
 
