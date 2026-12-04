@@ -376,7 +376,10 @@ For a workload-only gateway, `moduleauthority.NewWorkloadBroker` takes the resol
 workload endpoint, the module's projected credential source and its organization.
 It presents the projected bearer on the mint request and checks that the broker
 replied for that organization. Reuse the client within that organization to share
-unexpired Work Contexts.
+unexpired Work Contexts. An inbox worker whose deployed envelope pins it to a tenant can use
+`moduleauthority.NewPinnedWorkloadContext`. Accounts selects the tenant from the
+authenticated workload’s grant and verifies its installation. A shared workload
+with no tenant pin cannot use this mint.
 
   The REST bodies match [the v0.0.103 gateway](https://github.com/codefly-dev/module-saas-starter/blob/v0.0.103/module/services/auth-gateway/code/gateway_modules.go):
 
