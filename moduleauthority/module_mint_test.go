@@ -225,3 +225,57 @@ func TestPinnedWorkloadUsesOnlyTheOrganizationAssignedByTheHost(t *testing.T) {
 		}
 	}
 }
+
+func TestQueuedWorkKeepsTheTenantOfEachAssignment(t *testing.T) {
+	const first = "11111111-1111-4111-8111-111111111111"
+	const second = "22222222-2222-4222-8222-222222222222"
+	nextOrg, echo := first, "datasource"
+	gateway := brokerErrorGateway{client: &http.Client{Transport: brokerErrorTransport(func(r *http.Request) (*http.Response, error) {
+		var in workContextRequest
+		if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
+			t.Fatal(err)
+		}
+		if in.Prefix != testPrefix || r.Header.Get("Authorization") != "Bearer "+testProjectedToken {
+			t.Fatal("workload identity missing")
+		}
+		org := in.OrganizationID
+		if in.Queue != "" {
+			if org != "" || in.Queue != "datasource" {
+				t.Fatal("invalid queue selector")
+			}
+			org = nextOrg
+			if org == "" {
+				return &http.Response{StatusCode: 204, Body: http.NoBody}, nil
+			}
+		} else if org != first {
+			t.Fatal("renewed an earlier lease for the wrong tenant")
+		}
+		raw, _ := json.Marshal(workContextResponse{Token: sealedToken(org), Tenant: org, Queue: echo, ExpiresAt: time.Now().Add(time.Hour).Format(time.RFC3339)})
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(string(raw)))}, nil
+	})}}
+	b, err := NewQueueBroker(gateway, testPrefix, staticToken(testProjectedToken), false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, err := b.Next(t.Context(), "datasource")
+	if err != nil || a.OrganizationID() != first {
+		t.Fatalf("first: %v", err)
+	}
+	nextOrg = second
+	other, err := b.Next(t.Context(), "datasource")
+	if err != nil || other.OrganizationID() != second {
+		t.Fatalf("second: %v", err)
+	}
+	a.Invalidate(sealedToken(first))
+	if token, err := a.Token(t.Context()); err != nil || token != sealedToken(first) {
+		t.Fatalf("refresh: %v", err)
+	}
+	echo = ""
+	if _, err := b.Next(t.Context(), "datasource"); !errors.Is(err, ErrInvalidCapability) {
+		t.Fatal("accepted legacy reply that ignores queue selector")
+	}
+	nextOrg = ""
+	if a, err := b.Next(t.Context(), "datasource"); a != nil || err != nil {
+		t.Fatalf("idle: %v", err)
+	}
+}

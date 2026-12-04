@@ -517,6 +517,10 @@ func (c *Client) MintModuleWorkContext(ctx context.Context) (ModuleContext, erro
 	}, &issued); err != nil {
 		return ModuleContext{}, fmt.Errorf("module authority: mint module Work Context: %w", brokerRefusal(err))
 	}
+	return c.validateModuleContext(issued)
+}
+
+func (c *Client) validateModuleContext(issued workContextResponse) (ModuleContext, error) {
 	if c.broker.token == "" {
 		org, err := uuid.Parse(issued.Tenant)
 		if err != nil || org == uuid.Nil || org.String() != issued.Tenant {

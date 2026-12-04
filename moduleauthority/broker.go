@@ -36,6 +36,7 @@ const maxBrokerResponse = 64 << 10
 // REST request bodies match gateway_modules.go at module-saas-starter v0.0.94
 // (lines 185–188, 273–277 and 427–431). Credentials travel only in headers.
 type workContextRequest struct {
+	Queue          string `json:"queue,omitempty"`
 	Prefix         string `json:"prefix"`
 	OrganizationID string `json:"organization_id,omitempty"`
 }
@@ -155,6 +156,7 @@ func brokerRefusal(err error) error {
 // workContextResponse is POST /modules/_work-context's answer. Its field
 // names are camelCase, unlike the operation mints'.
 type workContextResponse struct {
+	Queue       string `json:"queue,omitempty"`
 	Token       string `json:"token"`
 	ExpiresAt   string `json:"expiresAt"`
 	PrincipalID string `json:"principalId"`
