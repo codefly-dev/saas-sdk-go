@@ -753,3 +753,10 @@ different content matches `ErrNotificationIdempotencyConflict` and needs sender
 attention. A failed live authority check matches `ErrLiveAuthorityUnavailable`.
 Keep pending work on authority, configuration and unknown failures. The original
 Connect error and its details remain available through the error chain.
+
+A shared queue consumer uses `moduleauthority.NewQueueBroker` at the host's
+workload listener. For each batch, `Next(ctx, queue)` returns the host's
+assignment or a nil assignment when the queue is idle. Keep that assignment
+with the leased work through heartbeat and settlement. Its token refreshes
+only in the organization the host selected. A host that does not confirm the
+queue is rejected.
