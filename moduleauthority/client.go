@@ -330,6 +330,34 @@ func NewWorkloadBroker(gateway Gateway, credentials Credentials, allowInsecureHT
 	return newClient(Seams{Gateway: gateway, AllowInsecureHTTP: allowInsecureHTTP}, credentials)
 }
 
+// PinnedWorkloadContext obtains Accounts module-tier capabilities using the
+// organization assigned to the workload in the host's deployed envelope.
+type PinnedWorkloadContext struct {
+	client *Client
+}
+
+// NewPinnedWorkloadContext constructs a client for an inbox worker whose
+// organization is selected by Accounts. Shared workloads without a tenant
+// pin must instead provide an organization to NewWorkloadBroker.
+func NewPinnedWorkloadContext(gateway Gateway, prefix string, token ProjectedTokenSource, allowInsecureHTTP bool) (*PinnedWorkloadContext, error) {
+	client, err := newClient(Seams{Gateway: gateway, AllowInsecureHTTP: allowInsecureHTTP}, Credentials{Prefix: prefix, Token: token})
+	if err != nil {
+		return nil, err
+	}
+	return &PinnedWorkloadContext{client: client}, nil
+}
+
+// Token returns the pinned workload's cached module Work Context, refreshing
+// it through the workload listener as necessary.
+func (w *PinnedWorkloadContext) Token(ctx context.Context) (string, error) {
+	return w.client.ModuleWorkContext(ctx)
+}
+
+// Invalidate discards a rejected capability if it is still cached.
+func (w *PinnedWorkloadContext) Invalidate(token string) {
+	w.client.InvalidateModuleWorkContext(token)
+}
+
 func newClient(seams Seams, credentials Credentials) (*Client, error) {
 	if credentials.Prefix == "" || credentials.Token == nil {
 		return nil, ErrInvalidCredentials
@@ -489,8 +517,14 @@ func (c *Client) MintModuleWorkContext(ctx context.Context) (ModuleContext, erro
 	}, &issued); err != nil {
 		return ModuleContext{}, fmt.Errorf("module authority: mint module Work Context: %w", brokerRefusal(err))
 	}
-	if c.broker.token == "" && issued.Tenant != c.credentials.OrganizationID {
-		return ModuleContext{}, fmt.Errorf("%w: broker replied for a different organization", ErrInvalidCapability)
+	if c.broker.token == "" {
+		org, err := uuid.Parse(issued.Tenant)
+		if err != nil || org == uuid.Nil || org.String() != issued.Tenant {
+			return ModuleContext{}, fmt.Errorf("%w: broker replied without a valid organization", ErrInvalidCapability)
+		}
+		if expected := c.credentials.OrganizationID; expected != "" && issued.Tenant != expected {
+			return ModuleContext{}, fmt.Errorf("%w: broker replied for a different organization", ErrInvalidCapability)
+		}
 	}
 	expiresAt, err := parseExpiry(issued.ExpiresAt, c.now())
 	if err != nil {

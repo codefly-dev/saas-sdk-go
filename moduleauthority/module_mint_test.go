@@ -184,3 +184,44 @@ func TestWorkloadBrokerMintsForItsOrganizationWithoutPerimeterCredential(t *test
 		}
 	}
 }
+
+func TestPinnedWorkloadUsesOnlyTheOrganizationAssignedByTheHost(t *testing.T) {
+	const org = "11111111-1111-4111-8111-111111111111"
+	tenant := org
+	var mints int
+	gateway := brokerErrorGateway{client: &http.Client{Transport: brokerErrorTransport(func(r *http.Request) (*http.Response, error) {
+		var body map[string]string
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Fatal(err)
+		}
+		if len(body) != 1 || body["prefix"] != testPrefix || r.URL.Path != hostWorkContextPath ||
+			r.Header.Get("Authorization") != "Bearer "+testProjectedToken || r.Header.Values(internalTokenHeader) != nil {
+			t.Fatal("expected only the authenticated workload, with no tenant selector")
+		}
+		mints++
+		raw, err := json.Marshal(workContextResponse{Token: sealedToken("queue"), Tenant: tenant, ExpiresAt: time.Now().Add(time.Hour).Format(time.RFC3339)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return &http.Response{StatusCode: 200, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(string(raw)))}, nil
+	})}}
+	c, err := NewPinnedWorkloadContext(gateway, testPrefix, staticToken(testProjectedToken), false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if token, err := c.Token(t.Context()); err != nil || token != sealedToken("queue") {
+			t.Fatalf("pinned token: %v", err)
+		}
+	}
+	if mints != 1 {
+		t.Fatalf("expected one cached mint, got %d", mints)
+	}
+	c.Invalidate(sealedToken("queue"))
+	for _, invalid := range []string{"", "invalid", "00000000-0000-0000-0000-000000000000"} {
+		tenant = invalid
+		if token, err := c.Token(t.Context()); token != "" || !errors.Is(err, ErrInvalidCapability) {
+			t.Fatalf("accepted tenant %q: %v", invalid, err)
+		}
+	}
+}
