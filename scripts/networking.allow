@@ -1,0 +1,19 @@
+transport	conformance/hostgateway/testdata/sdk_conformance_test.go	google.golang.org/grpc.NewClient	The wire conformance test sends requests to the provisioned Host fixture.
+transport	conformance/hostgateway/testdata/sdk_conformance_test.go	net/http.NewRequestWithContext	The wire conformance test sends requests to the provisioned Host fixture.
+transport	datasource/operations_test.go	net/http.RoundTripper.RoundTrip	The test transport forwards the SDK request to its controlled round tripper.
+transport	internal/connectresponse/connectresponse.go	net/http.Client.Do	The SDK transport inspects the response from its injected HTTP client.
+transport	internal/connectresponse/connectresponse_test.go	net/http.NewRequest	The injected in-memory transport returns a controlled response to test unsupported encoding.
+transport	moduleauthority/broker.go	net/http.Client.Do	The broker implements the SDK HTTP transport for the caller-supplied gateway.
+transport	moduleauthority/broker.go	net/http.NewRequestWithContext	The broker implements the SDK HTTP transport for the caller-supplied gateway.
+transport	moduleauthority/broker_transport_errors_test.go	net/http.Client.Get	The control request exercises the real HTTP parser over an in-memory pipe to verify error redaction.
+vector	accounts/datasources_test.go	https://api.example.com	The request serialization fixture carries an external OAuth provider URL in its protobuf payload.
+vector	internal/connectresponse/connectresponse_test.go	https://example.com	The injected in-memory transport returns a controlled response to test unsupported encoding.
+vector	moduleauthority/broker_transport_errors_test.go	https://broker.invalid	The control request exercises the real HTTP parser over an in-memory pipe to verify error redaction.
+vector	moduleauthority/seams_test.go	127.0.0.1:9091	The seam validator tests scheme, loopback and cluster host classification using these inputs without connecting.
+vector	moduleauthority/seams_test.go	[::1]:9091	The seam validator tests scheme, loopback and cluster host classification using these inputs without connecting.
+vector	moduleauthority/seams_test.go	http://127.0.0.1:8080	The seam validator tests scheme, loopback and cluster host classification using these inputs without connecting.
+vector	moduleauthority/seams_test.go	http://[::1]:8080	The seam validator tests scheme, loopback and cluster host classification using these inputs without connecting.
+vector	moduleauthority/seams_test.go	http://auth-gateway.saas.svc:8080	The seam validator tests scheme, loopback and cluster host classification using these inputs without connecting.
+vector	moduleauthority/seams_test.go	http://localhost:8080	The seam validator tests scheme, loopback and cluster host classification using these inputs without connecting.
+vector	moduleauthority/seams_test.go	https://gateway.example	The seam validator tests scheme, loopback and cluster host classification using these inputs without connecting.
+vector	moduleauthority/seams_test.go	localhost:9091	The seam validator tests scheme, loopback and cluster host classification using these inputs without connecting.
