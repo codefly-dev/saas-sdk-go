@@ -7,7 +7,7 @@ The SDK surfaces are:
 
 - **`gen/`** — the generated Connect + protobuf bindings for the accounts public
   proto (`saas.accounts.v1` and friends), generated from
-  `codefly-dev/module-saas-starter` at the ref recorded below.
+  `codefly-dev/module-platform-host` at the ref recorded below.
 - **`accounts/`** — a thin, gateway-bound facade with syntactic sugar over the
   generated stubs. It hides the `connect.Request/Response` envelope and the raw
   procedure strings, so a solution handler writes plain protos:
@@ -60,7 +60,7 @@ The SDK surfaces are:
   ds := datasource.New(gw)
   src, err := ds.AddGitHubSource(ctx, datasource.GitHubSource{
       OrgID:       org,
-      Repo:        "codefly-dev/module-saas-starter",
+      Repo:        "codefly-dev/module-platform-host",
       Paths:       []string{"docs"},
       Collection:  "handbook",
       FileExtensions: []string{".md"},
@@ -252,7 +252,7 @@ The SDK surfaces are:
   `OutcomeUnknown`.
 
   This call surface uses the four host RPCs from
-  [module-saas-starter#1052](https://github.com/codefly-dev/module-saas-starter/pull/1052).
+  [module-platform-host#1052](https://github.com/codefly-dev/module-platform-host/pull/1052).
   `SOURCE.txt` records the exact host revision used to regenerate
   the bindings. This regeneration does not publish an SDK release.
   The host's runtime-scheduled `PruneSourceOperationReceipts` and
@@ -276,7 +276,7 @@ The SDK surfaces are:
   `ErrInvalidCapability`; a `Parent` core does not decode is refused as invalid
   input (`ErrInvalidExchange`, `ErrInvalidArtifact`, `ErrInvalidInstallation`)
   before anything is sent. **This needs a host whose accounts mints core-format
-  Work Contexts** (module-saas-starter#1093); the former v0.0.94 source mints
+  Work Contexts** (module-platform-host#1093); the former v0.0.94 source mints
   the pre-cutover format, which this client refuses. The current host revision is recorded in `SOURCE.txt`.
 
   `Client.ModuleWorkContext(ctx)` returns a cached token, sharing refreshes
@@ -381,7 +381,7 @@ unexpired Work Contexts. An inbox worker whose deployed envelope pins it to a te
 authenticated workload’s grant and verifies its installation. A shared workload
 with no tenant pin cannot use this mint.
 
-  The REST bodies match [the v0.0.103 gateway](https://github.com/codefly-dev/module-saas-starter/blob/v0.0.103/module/services/auth-gateway/code/gateway_modules.go):
+  The REST bodies match [the v0.0.103 gateway](https://github.com/codefly-dev/module-platform-host/blob/v0.0.103/module/services/auth-gateway/code/gateway_modules.go):
 
   | Mint path | JSON fields sent |
   | --- | --- |
@@ -404,8 +404,8 @@ with no tenant pin cannot use this mint.
   `ErrPermissionDenied` (HTTP 403) from `MintModuleOperationContext`. The host
   does not say that the organization was the cause. Source mints ignore this selector and derive their
   organization from the source's delegation. Deployment and identity requirements
-  are in [MODULE_INSTALLATION.md](https://github.com/codefly-dev/module-saas-starter/blob/v0.0.94/module/MODULE_INSTALLATION.md)
-  and [Establishing what a caller is running](https://github.com/codefly-dev/module-saas-starter/blob/v0.0.94/module/services/accounts/AGENTS.md#establishing-what-a-caller-is-running).
+  are in [MODULE_INSTALLATION.md](https://github.com/codefly-dev/module-platform-host/blob/v0.0.94/module/MODULE_INSTALLATION.md)
+  and [Establishing what a caller is running](https://github.com/codefly-dev/module-platform-host/blob/v0.0.94/module/services/accounts/AGENTS.md#establishing-what-a-caller-is-running).
 
   `ExchangeRequest` presents authority one of two ways, and exactly one — both,
   or neither, is `ErrInvalidExchange` before anything is sent. `Parent` is a live
@@ -514,7 +514,7 @@ proto ref `gen/` was generated from.
 
 ## Regenerating `gen/`
 
-The proto source of truth is `module-saas-starter/module/services/accounts/proto`.
+The proto source of truth is `module-platform-host/module/services/accounts/proto`.
 From a checkout at the revision recorded in `SOURCE.txt`, run:
 
 ```bash
@@ -541,7 +541,7 @@ the host whose real auth-gateway handlers `moduleauthority` must mint through
 in CI (`conformance/hostgateway/run.sh <host checkout>`), so moving it moves
 the broker contract too.
 
-Regeneration and matching SDK releases are owned by `module-saas-starter` and
+Regeneration and matching SDK releases are owned by `module-platform-host` and
 this repository. Until release automation covers both, follow the
 `refresh-generated-api` procedure in `.claude/skills/`.
 

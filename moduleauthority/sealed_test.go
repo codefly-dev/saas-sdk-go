@@ -46,7 +46,7 @@ func sealedToken(name string) string {
 }
 
 // TestSealedRefusesWhatCoreDoesNotDecode: the pre-cutover JSON payload — what
-// a host before module-saas-starter#1093 mints — and anything else core does
+// a host before module-platform-host#1093 mints — and anything else core does
 // not decode is not a capability this client will carry.
 func TestSealedRefusesWhatCoreDoesNotDecode(t *testing.T) {
 	if !sealed(sealedToken("module.token1")) {

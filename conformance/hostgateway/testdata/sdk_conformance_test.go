@@ -3,7 +3,7 @@ package main
 // SDK conformance against the host's REAL auth-gateway.
 //
 // This file belongs to codefly-dev/saas-sdk-go, not to the host. run.sh
-// compiles it into module-saas-starter's auth-gateway package (package main,
+// compiles it into module-platform-host's auth-gateway package (package main,
 // module/services/auth-gateway/code at the ref SOURCE.txt records) with
 // `go test -overlay`, so the host checkout stays byte-for-byte unmodified, and
 // drives the SDK's real moduleauthority client against the host's real
@@ -20,7 +20,7 @@ package main
 //   - newGatewayHarness (gateway_test.go): the host's own gateway under test;
 //   - workloadListener (workload_listener.go): the mark the gateway's workload
 //     endpoint puts on every request it serves, the only endpoint the three
-//     mints are served on (module-saas-starter#1120). The harness serves the
+//     mints are served on (module-platform-host#1120). The harness serves the
 //     gateway through it as a native run's workload server does; a cell's
 //     waypoint-authenticated wrapper around it is not under test here;
 //   - (*Gateway).authz, (*ExtAuthz).backendConn: where the harness's accounts
@@ -31,7 +31,7 @@ package main
 // The faked accounts answers Work Contexts in core's encoding
 // (core/workcontext, signed with core's public fixture key), because the SDK
 // carries only tokens core decodes. The host's REAL accounts at a ref before
-// module-saas-starter#1093 mints the pre-cutover JSON payload instead, which
+// module-platform-host#1093 mints the pre-cutover JSON payload instead, which
 // the SDK refuses after the gateway relays it:
 // TestSDKConformancePreCutoverTokenRefused holds that, through these handlers.
 //
@@ -428,7 +428,7 @@ func TestSDKConformanceThreeMints(t *testing.T) {
 }
 
 // The pre-cutover JSON-payload token — what the host's real accounts mints
-// before module-saas-starter#1093 — is relayed by the real gateway on every
+// before module-platform-host#1093 — is relayed by the real gateway on every
 // mint, and refused by the SDK with ErrInvalidCapability: this SDK carries
 // only Work Contexts core decodes. The mint reached accounts once per path.
 func TestSDKConformancePreCutoverTokenRefused(t *testing.T) {
@@ -548,7 +548,7 @@ func TestSDKConformanceRefusals(t *testing.T) {
 		{"work unproven or wrong organization", mintWork, refusal(codes.PermissionDenied, ""), 401, moduleauthority.ErrInvalidCredentials},
 		{"work execution unestablished", mintWork, refusal(codes.Unavailable, ""), 503, moduleauthority.ErrExecutionUnestablished},
 		{"work invalid request", mintWork, refusal(codes.InvalidArgument, ""), 400, nil},
-		// Host af5cef9a (module-saas-starter#1120, #1118): a refused token is
+		// Host af5cef9a (module-platform-host#1120, #1118): a refused token is
 		// a 401 on the work-context exchange, as PermissionDenied is.
 		{"work unauthenticated", mintWork, refusal(codes.Unauthenticated, ""), 401, moduleauthority.ErrInvalidCredentials},
 		{"work failed precondition", mintWork, refusal(codes.FailedPrecondition, ""), 412, moduleauthority.ErrNoHostStateToMintFor},
@@ -602,7 +602,7 @@ func TestSDKConformanceWrongInternalToken(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The operation and source mints still hold the internal token. Host
-	// af5cef9a (module-saas-starter#1120) serves the three mints on the
+	// af5cef9a (module-platform-host#1120) serves the three mints on the
 	// workload endpoint alone and dropped the token from the work-context
 	// mint: that endpoint is its perimeter, and the projected token its one
 	// credential.

@@ -19,7 +19,7 @@ check_modules() {
 
 check_generated() (
   local host=$1 ref proto out
-  ref=$(sed -n 's/.*module-saas-starter@\([^ ]*\)$/\1/p' SOURCE.txt)
+  ref=$(sed -n 's/.*module-platform-host@\([^ ]*\)$/\1/p' SOURCE.txt)
   proto=$(sed -n 's/^(accounts public proto: \(.*\))$/\1/p' SOURCE.txt)
   [[ -n $proto && -n $ref ]]
   [[ $(git -C "$host" rev-parse HEAD) == "$(git -C "$host" rev-parse "$ref^{commit}")" ]]

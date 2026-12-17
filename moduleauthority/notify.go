@@ -114,7 +114,7 @@ type UserNotice struct {
 	// means info. The host refuses any other as InvalidArgument.
 	Type string
 	// ActionURL is the link the host shows with the notice. A module should
-	// send a same-origin relative path: codefly-dev/module-saas-starter#1012
+	// send a same-origin relative path: codefly-dev/module-platform-host#1012
 	// asks the host to refuse anything else from a module.
 	ActionURL string
 	// Category is the notification policy category (security, billing,
