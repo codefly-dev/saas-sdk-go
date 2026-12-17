@@ -28,7 +28,7 @@ import (
 	"github.com/codefly-dev/saas-sdk-go/gen/saas/accounts/v1/accountsv1connect"
 )
 
-// This file fakes the two host seams as module-saas-starter v0.0.103 serves
+// This file fakes the two host seams as module-platform-host v0.0.103 serves
 // them, so the client is tested against the host's contract rather than
 // against itself:
 //
@@ -200,7 +200,7 @@ func (g *fakeGateway) serve(w http.ResponseWriter, r *http.Request) {
 		plainError(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
 	}
-	// Host af5cef9a (module-saas-starter#1120) serves the mints on the workload
+	// Host af5cef9a (module-platform-host#1120) serves the mints on the workload
 	// endpoint alone, which is the work-context mint's whole perimeter: only
 	// the operation mints still hold the internal token.
 	if r.URL.Path != hostWorkContextPath && r.Header.Get("X-Codefly-Internal-Token") != testInternalToken {
@@ -610,7 +610,7 @@ func (h host) assertNoStrayPaths(t *testing.T) {
 // authorityState is the live authority the fake host answers a verifier's
 // questions from — the issuer's side of
 // ModuleCapabilitiesService/ResolveWorkContextAuthority as
-// module-saas-starter serves it.
+// module-platform-host serves it.
 //
 // It is a fake of the ANSWERS and never of the client's translation: every
 // state the wire can carry is settable, including the UNSPECIFIED a host that

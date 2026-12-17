@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-// The host gateway's module broker (module-saas-starter,
+// The host gateway's module broker (module-platform-host,
 // module/services/auth-gateway/code/gateway_modules.go). These paths, headers
 // and JSON shapes are its wire contract with composed modules.
 const (
@@ -33,7 +33,7 @@ const (
 // answers are a handful of short strings.
 const maxBrokerResponse = 64 << 10
 
-// REST request bodies match gateway_modules.go at module-saas-starter v0.0.94
+// REST request bodies match gateway_modules.go at module-platform-host v0.0.94
 // (lines 185–188, 273–277 and 427–431). Credentials travel only in headers.
 type workContextRequest struct {
 	Queue          string `json:"queue,omitempty"`

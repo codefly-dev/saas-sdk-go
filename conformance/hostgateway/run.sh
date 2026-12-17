@@ -2,7 +2,7 @@
 # Mint through the host's REAL auth-gateway handlers with this SDK's real
 # moduleauthority client. See AGENTS.md beside this file.
 #
-#   conformance/hostgateway/run.sh <module-saas-starter checkout> [go test flags]
+#   conformance/hostgateway/run.sh <module-platform-host checkout> [go test flags]
 #
 # The checkout must be at the ref SOURCE.txt records, and is never modified:
 # the test file is added to the gateway package with `go test -overlay`, and
@@ -37,7 +37,7 @@ guarded=(
 )
 
 if [ $# -lt 1 ]; then
-	echo "usage: $0 <module-saas-starter checkout> [go test flags]" >&2
+	echo "usage: $0 <module-platform-host checkout> [go test flags]" >&2
 	exit 2
 fi
 
@@ -46,11 +46,11 @@ sdk=$(cd "$here/../.." && pwd)
 host=$(cd "$1" && pwd)
 shift
 
-ref=$(grep -m1 -oE 'codefly-dev/module-saas-starter@(v[0-9]+\.[0-9]+\.[0-9]+|[0-9a-f]{40})$' "$sdk/SOURCE.txt" || true)
+ref=$(grep -m1 -oE 'codefly-dev/module-platform-host@(v[0-9]+\.[0-9]+\.[0-9]+|[0-9a-f]{40})$' "$sdk/SOURCE.txt" || true)
 ref=${ref#*@}
 gateway=$(grep -m1 -oE 'auth gateway: [^)]+' "$sdk/SOURCE.txt" | sed 's/^auth gateway: //' || true)
 if [ -z "$ref" ] || [ -z "$gateway" ]; then
-	echo "SOURCE.txt records no module-saas-starter ref or no '(auth gateway: <path>)' line" >&2
+	echo "SOURCE.txt records no module-platform-host ref or no '(auth gateway: <path>)' line" >&2
 	exit 1
 fi
 
@@ -169,4 +169,4 @@ if grep -q -- '--- SKIP:' "$work/test.log"; then
 	grep -- '--- SKIP:' "$work/test.log" >&2
 	exit 1
 fi
-echo "conformance: ${#expected[@]} tests ran and passed against module-saas-starter@$ref"
+echo "conformance: ${#expected[@]} tests ran and passed against module-platform-host@$ref"

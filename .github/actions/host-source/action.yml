@@ -1,6 +1,6 @@
 name: host source
 description: >-
-  Check out codefly-dev/module-saas-starter, read-only, at the ref SOURCE.txt
+  Check out codefly-dev/module-platform-host, read-only, at the ref SOURCE.txt
   records: the accounts proto path SOURCE.txt records, and its auth gateway
   path when asked. One reading of SOURCE.txt for every job that needs the host.
 inputs:
@@ -34,9 +34,9 @@ runs:
         WITH_GATEWAY: ${{ inputs.gateway }}
       run: |
         set -euo pipefail
-        line=$(grep -m1 -oE 'codefly-dev/module-saas-starter@(v[0-9]+\.[0-9]+\.[0-9]+|[0-9a-f]{40})$' "$SOURCE_TXT" || true)
+        line=$(grep -m1 -oE 'codefly-dev/module-platform-host@(v[0-9]+\.[0-9]+\.[0-9]+|[0-9a-f]{40})$' "$SOURCE_TXT" || true)
         if [ -z "$line" ]; then
-          echo "::error file=SOURCE.txt::no 'codefly-dev/module-saas-starter@<release tag or 40-hex sha>' ref found"
+          echo "::error file=SOURCE.txt::no 'codefly-dev/module-platform-host@<release tag or 40-hex sha>' ref found"
           exit 1
         fi
         proto=$(grep -m1 -oE 'accounts public proto: [^)]+' "$SOURCE_TXT" | sed 's/^accounts public proto: //' || true)
@@ -65,11 +65,11 @@ runs:
           echo "$paths"
           echo "EOF"
         } >> "$GITHUB_OUTPUT"
-        echo "source: codefly-dev/module-saas-starter@${line#*@} ($(echo $paths))"
+        echo "source: codefly-dev/module-platform-host@${line#*@} ($(echo $paths))"
     # The source repo is public, so the default token is enough.
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
-        repository: codefly-dev/module-saas-starter
+        repository: codefly-dev/module-platform-host
         ref: ${{ steps.source.outputs.ref }}
         path: ${{ inputs.path }}
         sparse-checkout: ${{ steps.source.outputs.paths }}

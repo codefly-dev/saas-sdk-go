@@ -66,7 +66,7 @@ func TestAddGitHubSourceMapsFieldsAndUnwraps(t *testing.T) {
 
 	ds, err := c.AddGitHubSource(context.Background(), datasource.GitHubSource{
 		OrgID:          "11111111-1111-1111-1111-111111111111",
-		Repo:           "codefly-dev/module-saas-starter",
+		Repo:           "codefly-dev/module-platform-host",
 		Paths:          []string{"docs", "handbook"},
 		Branch:         "main",
 		Collection:     "handbook",
@@ -79,7 +79,7 @@ func TestAddGitHubSourceMapsFieldsAndUnwraps(t *testing.T) {
 	}
 
 	// The ergonomic struct fields land on the right proto fields.
-	if got := h.addReq.GetRepo(); got != "codefly-dev/module-saas-starter" {
+	if got := h.addReq.GetRepo(); got != "codefly-dev/module-platform-host" {
 		t.Errorf("repo = %q", got)
 	}
 	if got := h.addReq.GetCollectionLabel(); got != "handbook" {

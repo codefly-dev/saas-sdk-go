@@ -20,7 +20,7 @@ import (
 // question carries the capability and the identifiers the host will check, and
 // that every answer is TRANSLATED and never interpreted. The host's own half —
 // which capability a module may ask about, and what the live answers are — is
-// held in module-saas-starter, by a test that drives sdk-go/workcontext's
+// held in module-platform-host, by a test that drives sdk-go/workcontext's
 // PinnedVerifier against the real handler.
 //
 // Every state the wire can carry is exercised, including the UNSPECIFIED a host
